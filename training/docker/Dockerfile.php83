@@ -6,4 +6,12 @@ RUN docker-php-ext-install pdo pdo_mysql mysqli
 # Serve from /var/www/html/public
 RUN sed -i 's!/var/www/html!/var/www/html/public!g' /etc/apache2/sites-available/000-default.conf
 
+# DB credentials are NOT baked into the image. They are injected at runtime
+# from .env by docker-compose (env_file) and read in config/config.php via getenv().
+# Pass them through to Apache so they are visible to mod_php as well.
+RUN { \
+      echo 'PassEnv DB_HOST DB_PORT DB_USER DB_PASS DB_NAME'; \
+    } > /etc/apache2/conf-available/medcare-env.conf \
+    && a2enconf medcare-env
+
 WORKDIR /var/www/html
